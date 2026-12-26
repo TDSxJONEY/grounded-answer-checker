@@ -1,6 +1,6 @@
 #writing the automated tests
 import unittest
-from checker import check_claim
+from checker import check_claim, check_answer
 
 class TestChecker(unittest.TestCase):
     def test_supported(self):
@@ -37,7 +37,18 @@ class TestChecker(unittest.TestCase):
                 res = check_claim(ref,claim)
                 self.assertEqual(res["verdict"], "UNCERTAIN")
 
+    def test_mixed_answer(self):
+        reference = "Returns are free. Refunds take 7 days."
+        answer = "Returns are free. Refunds take 9 days. Customers earn points."
 
+        results = check_answer(reference, answer)
+        verdicts = [result["verdict"] for result in results]
+
+        self.assertEqual(
+            verdicts,
+            ["SUPPORTED", "CONTRADICTED", "UNSUPPORTED"],
+        )
+          
 
 
     '''| Test name | Reference | Claim | Expected |

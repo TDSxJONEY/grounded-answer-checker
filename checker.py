@@ -136,13 +136,22 @@ def is_negation_contradiction(reference: str, claim: str) -> bool:
     #     return True
     
 
+# we'll be creating check answer to check multiple claims at once
+def check_answer(reference: str, answer: str) -> list[ClaimResult]:
+    all_claims = split_claims(answer)
+    results = [] # to store results 
+    for claim in all_claims:
+        results.append(check_claim(reference, claim))
+    return results
+
 
 
 
 if __name__ == "__main__":
     reference = "Returns are free. Refunds take 7 days."
+    answer = "Returns are free. Refunds take 9 days. Customers earn points."
 
-    print(check_claim(reference, "Returns are not free."))
-    print(check_claim(reference, "Refunds take 9 days."))
-    print(check_claim(reference, "Returns are free."))
-    print(check_claim(reference, "Customers earn points."))
+    results = check_answer(reference, answer)
+
+    for result in results:
+        print(result)
