@@ -56,19 +56,21 @@ def check_claim(reference: str, claim: str) -> ClaimResult:
     return {"claim": claim, "verdict": "UNSUPPORTED", "evidence": None}
 
 
-
+# improving keyword filtering
+STOP_WORDS = {
+    "a", "an", "the", "is", "are", "was",
+    "were", "in", "on", "of", "to", "and"
+}
 # unsupported vs uncertain
 def get_keywords(text: str) -> set[str]:
-    """return set of extract keywords"""
-    return set(re.findall(r"\b\w+\b", text.lower()))
+    """ improved return set of extract keywords"""
+    words = set(re.findall(r"\b\w+\b", text.lower()))
+    return words - STOP_WORDS
 
 
 if __name__ == "__main__":
-    reference = "Returns are free. Refunds take 7 days."
-    print(check_claim(reference, "Refunds take 7 days."))
-    print(check_claim(reference, "Customers earn loyalty points."))
-    print(check_claim(reference, "Refunds take a week."))
-
+    reference = "Returns are free."
+    print(check_claim(reference, "Shipping is free."))
 
 
 
