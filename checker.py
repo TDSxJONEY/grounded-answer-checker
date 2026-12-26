@@ -25,13 +25,22 @@ def split_claims(answer: str) -> list[str]:
         if sentence.strip()
     ]
 
-#manual testing
+# check claim
+
+def check_claim(reference: str, claim: str) -> ClaimResult:
+    # split the reference
+    splitted_sentences = split_claims(reference)
+    for sentence in splitted_sentences:
+        if normalize(sentence) == normalize(claim):
+            return {"claim" : claim, "verdict": "SUPPORTED", "evidence": sentence}
+
+    return {"claim": claim, "verdict": "UNCERTAIN", "evidence": None}
+
 
 if __name__ == "__main__":
-    answer = "Returns are free. Refunds take 7 days. Shipping is free."
-    #claims = split_claims(answer)
-    an = normalize(" Returns are ACCEPTED    ")
-    print(an)
+    reference = "Returns are free. Refunds take 7 days."
+    print(check_claim(reference, "Shipping is free."))
+    print(check_claim(reference, "Refunds take 7 days."))
 
 
 
