@@ -48,6 +48,24 @@ class TestChecker(unittest.TestCase):
             verdicts,
             ["SUPPORTED", "CONTRADICTED", "UNSUPPORTED"],
         )
+
+    #json.example wala
+
+    def test_example_cases(self):
+        import json 
+
+        with open("examples.json", encoding="utf-8") as file:
+            examples = json.load(file)
+
+        for example in examples:
+            with self.subTest(name=example["name"]):
+                results = check_answer(
+                    example["reference"],
+                    example["answer"],
+                )
+
+                verdicts = [result["verdict"] for result in results]
+                self.assertEqual(verdicts, example["expected"])
           
 
 

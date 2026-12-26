@@ -1,0 +1,20 @@
+[
+    {
+        "name": "Supported return policy",
+        "reference": "Customers can return items within 30 days.",
+        "answer": "Customers can return items within 30 days.",
+        "expected": ["SUPPORTED"]
+    },
+    {
+        "name": "Unsupported gift wrapping",
+        "reference": "The store accepts card payments.",
+        "answer": "Gift wrapping costs five dollars.",
+        "expected": ["UNSUPPORTED"]
+    },
+    {
+        "name": "Mixed delivery policy",
+        "reference": "Delivery takes 3 days.",
+        "answer": "Delivery takes 3 days. Installation is complimentary.",
+        "expected": ["SUPPORTED", "UNSUPPORTED"]
+    }
+]
