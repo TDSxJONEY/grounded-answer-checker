@@ -38,9 +38,18 @@ def check_claim(reference: str, claim: str) -> ClaimResult:
                 "verdict": "SUPPORTED",
                 "evidence": sentence,
             }
-
+    # numerical contradiction loop
     for sentence in sentences:
         if is_number_contradiction(sentence, claim):
+            return {
+                "claim": claim,
+                "verdict": "CONTRADICTED",
+                "evidence": sentence,
+            }
+
+    # integrate negation contradiction
+    for sentence in sentences:
+        if is_negation_contradiction(sentence, claim):
             return {
                 "claim": claim,
                 "verdict": "CONTRADICTED",
@@ -95,12 +104,45 @@ def is_number_contradiction(reference: str, claim: str) -> bool:
     return ref_normalized == claim_normalized and ref_number != claim_number
 
 
+#negation detection
+def is_negation_contradiction(reference: str, claim: str) -> bool:
+    ref_norm = normalize(reference)
+    claim_norm = normalize(claim)
+    # check for is not and are not
+
+    pattern = r"\b(is|are) not\b"
+
+    ref_negated = bool(re.search(pattern, ref_norm))
+    claim_negated = bool(re.search(pattern, claim_norm))
+
+    if ref_negated == claim_negated:
+        return False
+
+    ref_norm = re.sub(pattern, r"\1", ref_norm)
+    claim_norm = re.sub(pattern, r"\1", claim_norm)
+
+    return ref_norm == claim_norm
+
+    # if "is not" in ref_norm:
+    #     re.sub(r'\bnot\b\s*', '', ref_norm, flags=re.IGNORECASE)
+    # if "is not" in claim_norm:
+    #         re.sub(r'\bnot\b\s*', '', claim_norm, flags=re.IGNORECASE)
+    # if "are not" in ref_norm:
+    #         re.sub(r'\bnot\b\s*', '', ref_norm, flags=re.IGNORECASE)
+    # if "are not" in claim_norm:
+    #         re.sub(r'\bnot\b\s*', '', claim_norm, flags=re.IGNORECASE)
+
+    # if ref_norm == claim_norm:
+    #     return True
+    
+
+
+
 
 if __name__ == "__main__":
-    print(is_number_contradiction("Refunds take 7 days.", "Refunds take 9 days."))
-    print(is_number_contradiction("Refunds take 7 days.", "Refunds take 7 days."))
-    print(is_number_contradiction("Refunds take 7 days.", "Shipping takes 9 days."))
+    reference = "Returns are free. Refunds take 7 days."
 
-
-
-
+    print(check_claim(reference, "Returns are not free."))
+    print(check_claim(reference, "Refunds take 9 days."))
+    print(check_claim(reference, "Returns are free."))
+    print(check_claim(reference, "Customers earn points."))
