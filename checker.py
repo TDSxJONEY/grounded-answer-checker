@@ -3,6 +3,12 @@ import re
 # phase 2
 from typing import Literal, Optional, TypedDict
 
+#building the cli
+import argparse
+import json
+from pathlib import Path
+
+
 #defining verdict types
 Verdict = Literal["SUPPORTED", "UNSUPPORTED", "CONTRADICTED", "UNCERTAIN"]
 
@@ -145,13 +151,40 @@ def check_answer(reference: str, answer: str) -> list[ClaimResult]:
     return results
 
 
+def main():
+    #argument parser
+    parser = argparse.ArgumentParser(
+        description="Check AI answers against a reference document."
+    )
+    # adding cli arguments
+    parser.add_argument(
+        "--reference",
+        required=True,
+        help="Path to the reference text file.",
+    )
+    parser.add_argument(
+        "--answer",
+        required=True,
+        help="Path to the AI answer text file."
+    )
+
+    args = parser.parse_args()
+
+    #read with try and catch block
+    try:
+        # reading the files
+        reference = Path(args.reference).read_text(encoding="utf-8")
+        answer = Path(args.answer).read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as error:
+        parser.error(str(error))
+        
+    #running the checker
+    results = check_answer(reference, answer)
+    #printing the answer
+    print(json.dumps(results, indent=2))
+
 
 
 if __name__ == "__main__":
-    reference = "Returns are free. Refunds take 7 days."
-    answer = "Returns are free. Refunds take 9 days. Customers earn points."
-
-    results = check_answer(reference, answer)
-
-    for result in results:
-        print(result)
+    # main block using cli
+    main()
