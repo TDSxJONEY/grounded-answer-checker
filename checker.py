@@ -39,6 +39,14 @@ def check_claim(reference: str, claim: str) -> ClaimResult:
                 "evidence": sentence,
             }
 
+    for sentence in sentences:
+        if is_number_contradiction(sentence, claim):
+            return {
+                "claim": claim,
+                "verdict": "CONTRADICTED",
+                "evidence": sentence,
+            }
+
     #check for keyword overlap
     claim_keywords = get_keywords(claim)
 
@@ -67,10 +75,31 @@ def get_keywords(text: str) -> set[str]:
     words = set(re.findall(r"\b\w+\b", text.lower()))
     return words - STOP_WORDS
 
+# detect numerical contradictions
+def is_number_contradiction(reference: str, claim: str) -> bool:
+    #extract numbers from both 
+    ref_number = re.findall(r'\d+', reference)
+    claim_number = re.findall(r'\d+', claim)
+
+    pattern = r"[^0-9]+? (?:take|takes) \d+ days[.!]?"
+
+    if not re.fullmatch(pattern, normalize(reference)):
+        return False
+
+    if not re.fullmatch(pattern, normalize(claim)):
+        return False
+
+    ref_normalized = re.sub(r"\d+", "number", normalize(reference))
+    claim_normalized = re.sub(r"\d+", "number", normalize(claim))
+
+    return ref_normalized == claim_normalized and ref_number != claim_number
+
+
 
 if __name__ == "__main__":
-    reference = "Returns are free."
-    print(check_claim(reference, "Shipping is free."))
+    print(is_number_contradiction("Refunds take 7 days.", "Refunds take 9 days."))
+    print(is_number_contradiction("Refunds take 7 days.", "Refunds take 7 days."))
+    print(is_number_contradiction("Refunds take 7 days.", "Shipping takes 9 days."))
 
 
 
